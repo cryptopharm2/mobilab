@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --mobilab-navy: #17105E;
+    --mobilab-purple: #351078;
+    --mobilab-magenta: #D41486;
+    --mobilab-pink: #F8DDF0;
+    --mobilab-white: #FFFFFF;
+    --mobilab-ink: #17133F;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #17133F;
+    background-color: #FFFFFF;
+  }
+}
+
+.font-handwritten {
+  font-family: 'Caveat', cursive;
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mobilab-hero-gradient {
+  background: radial-gradient(circle at 80% 25%, rgba(248, 221, 240, 0.72) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(circle at 12% 85%, rgba(212, 20, 134, 0.08) 0%, rgba(255, 255, 255, 0) 48%),
+    linear-gradient(135deg, #FFFFFF 0%, #FDF8FC 55%, #F8EBF8 100%);
+}
+
+.mobilab-cta-gradient {
+  background: linear-gradient(125deg, #17105E 0%, #351078 52%, #D41486 100%);
+}
+
+.mobilab-soft-shadow {
+  box-shadow: 0 20px 50px -15px rgba(23, 16, 94, 0.12), 0 8px 20px -8px rgba(212, 20, 134, 0.1);
+}
+
+.mobilab-glow-pink {
+  box-shadow: 0 18px 44px -10px rgba(212, 20, 134, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

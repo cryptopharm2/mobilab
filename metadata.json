@@ -1,0 +1,6 @@
+{
+  "name": "Mobilab – Mobile Diagnostics Lab",
+  "description": "Official e-commerce storefront for Mobilab (Mobile Diagnostics Lab), offering the HPV E6/E7 OncoProtein Rapid Test and accessible diagnostic health information across Nigeria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
