@@ -32,6 +32,7 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState(readInitialCart);
   const [savedOrders, setSavedOrders] = useState(readSavedOrders);
   const [toastMessage, setToastMessage] = useState('');
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -55,7 +56,10 @@ export function CartProvider({ children }) {
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
-  const addToCart = (product, quantity = 1) => {
+  const openDrawer = () => setIsDrawerOpen(true);
+  const closeDrawer = () => setIsDrawerOpen(false);
+
+  const addToCart = (product, quantity = 1, { showDrawer = true } = {}) => {
     const safeQty = Math.max(1, Math.min(50, Number(quantity) || 1));
     setItems((prev) => {
       const existing = prev.find((item) => item.id === product.id);
@@ -74,6 +78,7 @@ export function CartProvider({ children }) {
           route: product.route,
           name: product.name,
           subtitle: product.subtitle,
+          packLabel: product.packLabel || '',
           unitPrice: product.unitPrice,
           image: product.images?.[0]?.src || '',
           quantity: safeQty,
@@ -81,6 +86,9 @@ export function CartProvider({ children }) {
       ];
     });
     setToastMessage(`Added ${safeQty} × ${product.name} to your cart.`);
+    if (showDrawer) {
+      setIsDrawerOpen(true);
+    }
   };
 
   const updateQuantity = (productId, nextQuantity) => {
@@ -144,6 +152,9 @@ export function CartProvider({ children }) {
     savedOrders,
     toastMessage,
     setToastMessage,
+    isDrawerOpen,
+    openDrawer,
+    closeDrawer,
     addToCart,
     updateQuantity,
     removeFromCart,

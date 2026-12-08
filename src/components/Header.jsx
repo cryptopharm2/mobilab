@@ -22,7 +22,7 @@ const QUICK_PAGES = [
 ];
 
 export default function Header() {
-  const { itemCount } = useCart();
+  const { itemCount, openDrawer } = useCart();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -124,10 +124,11 @@ export default function Header() {
               <User className="w-5 h-5" />
             </Link>
 
-            <Link
-              to="/cart"
-              aria-label={`Shopping Cart with ${itemCount} items`}
-              className="relative w-10 h-10 rounded-full flex items-center justify-center text-[#17105E] hover:bg-[#F8DDF0]/60 transition-colors"
+            <button
+              type="button"
+              onClick={openDrawer}
+              aria-label={`Open shopping cart with ${itemCount} items`}
+              className="relative w-10 h-10 rounded-full flex items-center justify-center text-[#17105E] hover:bg-[#F8DDF0]/60 transition-colors cursor-pointer"
             >
               <ShoppingBag className="w-5 h-5" />
               {itemCount > 0 && (
@@ -135,7 +136,7 @@ export default function Header() {
                   {itemCount}
                 </span>
               )}
-            </Link>
+            </button>
 
             <Link
               to="/shop"

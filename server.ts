@@ -30,6 +30,20 @@ const SERVER_CATALOG: Record<
     configuredUnitPrice: null,
     inStock: true,
   },
+  'hpv-e6-e7-twin-pack': {
+    id: 'hpv-e6-e7-twin-pack',
+    slug: 'hpv-test-twin-pack',
+    name: 'HPV E6/E7 OncoProtein Rapid Test — Twin Pack',
+    configuredUnitPrice: null,
+    inStock: true,
+  },
+  'hpv-e6-e7-family-pack': {
+    id: 'hpv-e6-e7-family-pack',
+    slug: 'hpv-test-5-pack',
+    name: 'HPV E6/E7 OncoProtein Rapid Test — Care Pack (5 Kits)',
+    configuredUnitPrice: null,
+    inStock: true,
+  },
 };
 
 const SERVER_SHIPPING_FEE_NGN: number | null = null;

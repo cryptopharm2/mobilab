@@ -5,6 +5,7 @@ import { CheckCircle2, X } from 'lucide-react';
 import { CartProvider, useCart } from './context/CartContext.jsx';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
+import CartDrawer from './components/CartDrawer.jsx';
 import WhatsAppFloatingButton from './components/WhatsAppFloatingButton.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ShopPage from './pages/ShopPage.jsx';
@@ -117,6 +118,7 @@ function AppShell() {
         </AnimatePresence>
       </main>
       <Footer />
+      <CartDrawer />
       <WhatsAppFloatingButton />
       <CartToast />
     </div>

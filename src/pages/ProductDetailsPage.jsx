@@ -34,7 +34,7 @@ export default function ProductDetailsPage() {
   const [openFaq, setOpenFaq] = useState(0);
 
   const handleBuyNow = () => {
-    addToCart(product, quantity);
+    addToCart(product, quantity, { showDrawer: false });
     navigate('/checkout');
   };
 
@@ -164,6 +164,31 @@ export default function ProductDetailsPage() {
                   </span>
                 </div>
                 <p className="text-xs text-[#17133F]/60">{PRICING_CONFIG.pricingNote}</p>
+              </div>
+
+              {/* Pack Size Options */}
+              <div>
+                <span className="text-xs font-bold text-[#17105E] block mb-2">
+                  Select Pack Option
+                </span>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {PRODUCTS.map((pack) => {
+                    const active = pack.id === product.id;
+                    return (
+                      <Link
+                        key={pack.id}
+                        to={pack.route}
+                        className={`px-3 py-2.5 rounded-xl border text-center text-xs font-extrabold transition-all ${
+                          active
+                            ? 'border-[#D41486] bg-[#F8DDF0]/55 text-[#17105E]'
+                            : 'border-[#351078]/15 bg-[#FDF8FC] text-[#17133F]/75 hover:border-[#351078]/40'
+                        }`}
+                      >
+                        {pack.packLabel}
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Quantity & CTAs */}
