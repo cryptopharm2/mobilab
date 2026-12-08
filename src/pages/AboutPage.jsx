@@ -8,7 +8,7 @@ export default function AboutPage() {
       <section className="mobilab-hero-gradient border-b border-[#351078]/10 py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <p className="font-handwritten text-2xl font-bold text-[#D41486]">
+            <p className="font-handwritten text-2xl text-[#D41486]">
               Mobilab – Mobile Diagnostics Lab
             </p>
             <h1 className="text-4xl sm:text-5xl font-extrabold text-[#17105E] tracking-tight leading-tight text-balance">

@@ -141,7 +141,7 @@ export default function HomePage() {
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-6 space-y-5"
             >
-              <p className="font-handwritten text-2xl sm:text-3xl font-bold text-[#351078]">
+              <p className="font-handwritten text-2xl sm:text-3xl text-[#351078]">
                 Know Your Status. Protect Your Future.
               </p>
 
@@ -159,7 +159,7 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <p className="font-handwritten text-4xl sm:text-5xl font-bold text-[#17105E] leading-none pt-1">
+              <p className="font-handwritten text-4xl sm:text-5xl text-[#17105E] leading-none pt-1">
                 Cervical Cancer
               </p>
 
@@ -192,9 +192,39 @@ export default function HomePage() {
               transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-6 relative"
             >
-              <div className="relative mx-auto max-w-lg lg:max-w-none">
-                {/* Main portrait container */}
-                <div className="relative rounded-[2rem] overflow-hidden bg-gradient-to-b from-[#F8DDF0]/50 to-[#351078]/10 border border-[#351078]/10 mobilab-soft-shadow aspect-[4/4.5] sm:aspect-[5/5]">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                {/* Product Box + Cassette Card beside portrait */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                  className="order-2 sm:order-1 sm:col-span-5 bg-white rounded-3xl p-3.5 sm:p-4 border border-[#351078]/12 mobilab-soft-shadow"
+                >
+                  <Link to={product.route} className="block group">
+                    <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#FDF8FC]">
+                      <img
+                        src="/src/assets/images/mobilab_product_kit_studio_1796738411283.jpg"
+                        alt="Mobilab HPV E6/E7 OncoProtein Rapid Test kit box and testing cassette"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
+                      />
+                    </div>
+                    <div className="mt-3 flex items-center justify-between gap-2 px-1">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#D41486]">Self Testing Kit</p>
+                        <p className="text-sm font-extrabold text-[#17105E] leading-snug">
+                          HPV E6/E7 OncoProtein Rapid Test
+                        </p>
+                      </div>
+                      <span className="shrink-0 w-8 h-8 rounded-full bg-[#F8DDF0] text-[#17105E] flex items-center justify-center group-hover:bg-[#D41486] group-hover:text-white transition-colors">
+                        <ArrowRight className="w-4 h-4" />
+                      </span>
+                    </div>
+                  </Link>
+                </motion.div>
+
+                {/* Main portrait container — completely unblocked */}
+                <div className="order-1 sm:order-2 sm:col-span-7 relative rounded-[2rem] overflow-hidden bg-gradient-to-b from-[#F8DDF0]/50 to-[#351078]/10 border border-[#351078]/10 mobilab-soft-shadow aspect-[3/4]">
                   <img
                     src="/src/assets/images/mobilab_hero_woman_purple_1796738410952.jpg"
                     alt="Confident African woman wearing a purple sweater smiling"
@@ -206,45 +236,15 @@ export default function HomePage() {
                   <motion.div
                     animate={{ y: [0, -5, 0] }}
                     transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                    className="absolute top-4 right-4 sm:top-6 sm:right-6 bg-[#D41486] text-white px-4 py-2.5 rounded-2xl shadow-lg rotate-3"
+                    className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-[#D41486] text-white px-3.5 py-2 rounded-2xl shadow-lg rotate-3"
                   >
-                    <p className="font-handwritten text-xl sm:text-2xl font-bold leading-tight text-center">
+                    <p className="font-handwritten text-lg sm:text-xl leading-tight text-center">
                       Your Health
                       <br />
                       Matters ♡
                     </p>
                   </motion.div>
                 </div>
-
-                {/* Prominent Foreground Product Box + Cassette Card */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.25 }}
-                  className="mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 sm:w-[64%] bg-white rounded-2xl p-3 sm:p-4 border border-[#351078]/12 mobilab-soft-shadow"
-                >
-                  <Link to={product.route} className="block group">
-                    <div className="aspect-[4/3] rounded-xl overflow-hidden bg-[#FDF8FC]">
-                      <img
-                        src="/src/assets/images/mobilab_product_kit_studio_1796738411283.jpg"
-                        alt="Mobilab HPV E6/E7 OncoProtein Rapid Test kit box and testing cassette"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
-                      />
-                    </div>
-                    <div className="mt-2.5 flex items-center justify-between gap-2 px-1">
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#D41486]">Self Testing Kit</p>
-                        <p className="text-sm font-extrabold text-[#17105E] truncate">
-                          HPV E6/E7 OncoProtein Rapid Test
-                        </p>
-                      </div>
-                      <span className="shrink-0 w-8 h-8 rounded-full bg-[#F8DDF0] text-[#17105E] flex items-center justify-center group-hover:bg-[#D41486] group-hover:text-white transition-colors">
-                        <ArrowRight className="w-4 h-4" />
-                      </span>
-                    </div>
-                  </Link>
-                </motion.div>
               </div>
             </motion.div>
           </div>
@@ -419,7 +419,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="pt-3 border-t border-[#351078]/10 flex items-center justify-between gap-4 text-sm">
-                  <span className="font-handwritten text-2xl font-bold text-[#D41486]">
+                  <span className="font-handwritten text-2xl text-[#D41486]">
                     Your Health Matters.
                   </span>
                   <Link
