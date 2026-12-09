@@ -62,6 +62,43 @@ export default function CheckoutPage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const buildDirectBankSession = () => {
+    const reference = `MLB-${Date.now().toString(36).toUpperCase()}-${Math.random()
+      .toString(36)
+      .slice(2, 8)
+      .toUpperCase()}`;
+
+    const orderItems = items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+    }));
+
+    return {
+      mode: 'bank_transfer',
+      gateway: 'bank_transfer',
+      autoDetectEnabled: false,
+      localFallback: true,
+      reference,
+      bankDetails: BANK_TRANSFER_DETAILS,
+      order: {
+        reference,
+        mode: 'bank_transfer',
+        paymentStatus: 'awaiting_transfer',
+        gateway: 'Moniepoint Bank Transfer',
+        isAutomatedGateway: false,
+        createdAt: new Date().toISOString(),
+        customer: { ...form },
+        items: orderItems,
+        subtotal,
+        shippingFee: shippingFee ?? 0,
+        totalAmount: total,
+        bankDetails: BANK_TRANSFER_DETAILS,
+      },
+    };
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
@@ -71,46 +108,131 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!form.fullName.trim() || form.fullName.trim().length < 2) {
+      setErrorMessage('Please provide your full name.');
+      return;
+    }
+    if (!form.phone.trim() || form.phone.trim().length < 7) {
+      setErrorMessage('Please provide a valid phone number.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setErrorMessage('Please provide a valid email address.');
+      return;
+    }
+    if (!form.address.trim() || !form.state.trim() || !form.city.trim()) {
+      setErrorMessage('Please complete your delivery address, state, and city.');
+      return;
+    }
+
     setSubmitting(true);
-    try {
-      const sessionRes = await fetch('/api/orders/create-session', {
+
+    const requestPayload = JSON.stringify({
+      customer: form,
+      items: items.map((i) => ({ id: i.id, quantity: i.quantity })),
+      paymentMethod,
+    });
+
+    const attemptCreateSession = async () => {
+      const res = await fetch('/api/orders/create-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customer: form,
-          items: items.map((i) => ({ id: i.id, quantity: i.quantity })),
-          paymentMethod,
-        }),
+        body: requestPayload,
       });
-      const sessionData = await sessionRes.json();
+      const rawText = await res.text();
+      let parsed = null;
+      try {
+        parsed = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        parsed = null;
+      }
+      return { res, parsed };
+    };
+
+    try {
+      let attempt;
+      try {
+        attempt = await attemptCreateSession();
+        if (attempt.res.status >= 502 && attempt.res.status <= 504) {
+          await new Promise((resolve) => window.setTimeout(resolve, 450));
+          attempt = await attemptCreateSession();
+        }
+      } catch {
+        await new Promise((resolve) => window.setTimeout(resolve, 450));
+        attempt = await attemptCreateSession();
+      }
+
+      const { res: sessionRes, parsed: sessionData } = attempt;
 
       if (!sessionRes.ok) {
-        setErrorMessage(sessionData.error || 'Could not initiate checkout.');
+        if (sessionData?.error) {
+          setErrorMessage(sessionData.error);
+          setSubmitting(false);
+          return;
+        }
+        // Static hosts (e.g. Netlify without backend API) return 404/405 HTML for /api/*
+        if (paymentMethod === 'bank_transfer' && (sessionRes.status === 404 || sessionRes.status === 405 || !sessionData)) {
+          setGatewaySession(buildDirectBankSession());
+          setSubmitting(false);
+          return;
+        }
+        setErrorMessage(`Checkout service returned HTTP ${sessionRes.status}. Please refresh and try again.`);
         setSubmitting(false);
         return;
       }
 
-      if (sessionData.mode === 'bank_transfer') {
+      if (sessionData?.mode === 'bank_transfer') {
         setGatewaySession(sessionData);
         setSubmitting(false);
         return;
       }
 
-      if (sessionData.mode === 'live' && sessionData.authorizationUrl) {
+      if (sessionData?.mode === 'live' && sessionData.authorizationUrl) {
         window.location.assign(sessionData.authorizationUrl);
+        return;
+      }
+
+      if (paymentMethod === 'bank_transfer') {
+        setGatewaySession(buildDirectBankSession());
+        setSubmitting(false);
         return;
       }
 
       setErrorMessage('Unable to launch payment gateway. Please try again.');
       setSubmitting(false);
     } catch {
-      setErrorMessage('Network error while connecting to checkout service. Please try again.');
+      if (paymentMethod === 'bank_transfer') {
+        setGatewaySession(buildDirectBankSession());
+        setSubmitting(false);
+        return;
+      }
+      setErrorMessage('Unable to reach the payment server. Please check your connection or pay with Moniepoint Bank Transfer.');
       setSubmitting(false);
     }
   };
 
   const handleConfirmBankTransfer = async ({ senderName, transferReference }) => {
     if (!gatewaySession) return;
+
+    if (gatewaySession.localFallback) {
+      const completedOrder = {
+        ...gatewaySession.order,
+        paymentStatus: 'transfer_submitted',
+        transferSubmission: {
+          senderName,
+          transferReference: transferReference || 'Not provided',
+          submittedAt: new Date().toISOString(),
+        },
+      };
+      setGatewaySession(null);
+      recordOrder(completedOrder);
+      clearCart();
+      navigate(`/order-success?reference=${encodeURIComponent(completedOrder.reference)}`, {
+        state: { order: completedOrder },
+      });
+      return;
+    }
+
     const verifyRes = await fetch('/api/orders/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -122,9 +244,34 @@ export default function CheckoutPage() {
         transferReference,
       }),
     });
-    const verifyData = await verifyRes.json();
-    if (!verifyRes.ok || !verifyData.verified) {
-      throw new Error(verifyData.error || 'Could not submit bank transfer confirmation.');
+    const rawVerify = await verifyRes.text();
+    let verifyData = null;
+    try {
+      verifyData = rawVerify ? JSON.parse(rawVerify) : null;
+    } catch {
+      verifyData = null;
+    }
+
+    if (!verifyRes.ok || !verifyData?.verified) {
+      if (verifyRes.status === 404 || verifyRes.status === 405) {
+        const completedOrder = {
+          ...gatewaySession.order,
+          paymentStatus: 'transfer_submitted',
+          transferSubmission: {
+            senderName,
+            transferReference: transferReference || 'Not provided',
+            submittedAt: new Date().toISOString(),
+          },
+        };
+        setGatewaySession(null);
+        recordOrder(completedOrder);
+        clearCart();
+        navigate(`/order-success?reference=${encodeURIComponent(completedOrder.reference)}`, {
+          state: { order: completedOrder },
+        });
+        return;
+      }
+      throw new Error(verifyData?.error || 'Could not submit bank transfer confirmation.');
     }
 
     setGatewaySession(null);
