@@ -1,20 +1,17 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
   BookOpenCheck,
-  ChevronDown,
   Microscope,
   Stethoscope,
 } from 'lucide-react';
 import PageTransition from '../components/PageTransition.jsx';
+import FaqSection from '../components/FaqSection.jsx';
 import { PRODUCTS } from '../data/products.js';
 
 export default function HowItWorksPage() {
   const product = PRODUCTS[0];
-  const [openIndex, setOpenIndex] = useState(0);
 
   return (
     <PageTransition>
@@ -121,51 +118,9 @@ export default function HowItWorksPage() {
             </div>
           </div>
 
-          {/* FAQ Accordion */}
+          {/* Official MDNL FAQ Accordion */}
           <div className="pt-4">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#17105E] mb-6">
-              Frequently Asked Questions
-            </h2>
-            <div className="space-y-3">
-              {product.faqs.map((faq, idx) => {
-                const isOpen = openIndex === idx;
-                return (
-                  <div
-                    key={faq.question}
-                    className="rounded-2xl border border-[#351078]/12 bg-[#FDF8FC] overflow-hidden"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                      aria-expanded={isOpen}
-                      className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left font-bold text-[#17105E] text-sm sm:text-base cursor-pointer"
-                    >
-                      <span>{faq.question}</span>
-                      <ChevronDown
-                        className={`w-5 h-5 text-[#D41486] shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="overflow-hidden"
-                        >
-                          <p className="px-6 pb-5 text-sm text-[#17133F]/80 leading-relaxed">
-                            {faq.answer}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
+            <FaqSection />
           </div>
 
           <div className="pt-4 text-center">

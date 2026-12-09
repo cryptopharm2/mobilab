@@ -20,6 +20,12 @@ export const BRAND_INFO = {
   instagramUrl: 'https://www.instagram.com/mobilediagnostic.ng/',
 };
 
+export const BANK_TRANSFER_DETAILS = {
+  bankName: 'Moniepoint',
+  accountNumber: '5333764998',
+  accountName: 'Mobile diagnostic nig ltd',
+};
+
 // IMPORTANT:
 // Leave unitPrice as null until Mobilab supplies the official selling price.
 // To activate live Naira pricing across the storefront, set unitPrice to a numeric value (e.g. 15000)
@@ -27,11 +33,11 @@ export const BRAND_INFO = {
 export const PRICING_CONFIG = {
   currencySymbol: '₦',
   currencyCode: 'NGN',
-  shippingFeeNGN: null, // Set flat shipping fee in NGN when confirmed, e.g. 2500
-  placeholderPriceLabel: '₦ — (Configurable)',
-  placeholderShippingLabel: 'Confirmed on order review',
+  shippingFeeNGN: null, // Set flat shipping fee in NGN if fixed nationwide, or leave null to confirm by state
+  placeholderPriceLabel: '₦ —',
+  placeholderShippingLabel: 'Confirmed on delivery',
   pricingNote:
-    'Official Naira pricing is editable in src/data/products.js and server.ts once confirmed by Mobilab.',
+    'All prices are in Nigerian Naira (₦30,000 per kit). Delivery fees are confirmed by location.',
 };
 
 export function formatNaira(amount) {
@@ -65,7 +71,7 @@ export const PRODUCTS = [
       'Designed to detect HPV E6/E7 oncoproteins associated with certain high-risk HPV types. Private single-kit self-testing option.',
     fullDescription:
       'The Mobilab HPV E6/E7 OncoProtein Rapid Test is a rapid lateral-flow diagnostic screening kit intended for the detection of HPV E6/E7 oncoproteins linked to high-risk human papillomavirus (HPV) types. Designed for private, convenient self-testing when used strictly in accordance with the manufacturer’s official instructions enclosed in the kit.',
-    unitPrice: null, // Editable placeholder until Mobilab supplies the official Naira selling price
+    unitPrice: 30000,
     availability: 'In Stock · Ready to Order',
     inStock: true,
     images: [
@@ -116,33 +122,6 @@ export const PRODUCTS = [
       'Do not interpret results outside the reading window specified in the official instructions.',
       'Regardless of your result, consult a qualified healthcare professional for medical evaluation, follow-up screening, or guidance.',
     ],
-    faqs: [
-      {
-        question: 'What does the Mobilab HPV E6/E7 OncoProtein Rapid Test detect?',
-        answer:
-          'It is designed to detect HPV E6/E7 oncoproteins associated with certain high-risk human papillomavirus (HPV) types, in accordance with the product’s intended use.',
-      },
-      {
-        question: 'Does this test diagnose cervical cancer?',
-        answer:
-          'No. This test does not diagnose cervical cancer, and a negative result does not rule out cervical cancer or eliminate the need for routine clinical screening. Always consult a qualified medical professional for diagnosis and ongoing care.',
-      },
-      {
-        question: 'How do I perform the test?',
-        answer:
-          'Please follow only the verified, step-by-step official product instructions supplied by the manufacturer inside the sealed Mobilab kit box.',
-      },
-      {
-        question: 'What should I do after reading my result?',
-        answer:
-          'Follow the result interpretation guidance in the official instructions and seek appropriate medical advice from a licensed healthcare provider to discuss your next steps.',
-      },
-      {
-        question: 'How is the product packaged and delivered?',
-        answer:
-          'Mobilab prioritizes privacy-conscious shopping and discreet order handling. You can reach our support team on 08070499884 or WhatsApp for delivery coordination across Nigeria.',
-      },
-    ],
     medicalDisclaimer:
       'Important Medical Disclaimer: The Mobilab HPV E6/E7 OncoProtein Rapid Test is a screening tool intended to support early awareness and informed health decisions. It does not diagnose cervical cancer, and a negative result does not rule out cervical cancer or high-risk HPV infection. Self-testing does not replace professional medical evaluation, Pap smears, HPV DNA laboratory testing, or clinical advice. Always consult a qualified healthcare professional regarding any symptoms, test results, or medical concerns.',
   },
@@ -160,7 +139,7 @@ export const PRODUCTS = [
       'Two individually sealed Mobilab HPV E6/E7 OncoProtein Rapid Test kits in one discreet delivery for shared or repeat personal screening.',
     fullDescription:
       'Contains two individually sealed Mobilab HPV E6/E7 OncoProtein Rapid Test kits, each packaged with the official manufacturer Instructions for Use (IFU). Ideal for households or individuals ordering multiple sealed kits in one discreet shipment.',
-    unitPrice: null,
+    unitPrice: 50000,
     availability: 'In Stock · Ready to Order',
     inStock: true,
     images: [
@@ -211,18 +190,6 @@ export const PRODUCTS = [
       'Do not interpret results outside the reading window specified in the official instructions.',
       'Regardless of your result, consult a qualified healthcare professional for medical evaluation, follow-up screening, or guidance.',
     ],
-    faqs: [
-      {
-        question: 'Are the two kits packaged separately inside the delivery?',
-        answer:
-          'Yes, each Mobilab HPV E6/E7 OncoProtein Rapid Test kit is individually sealed in its own box with its own official Instructions for Use.',
-      },
-      {
-        question: 'Does this test diagnose cervical cancer?',
-        answer:
-          'No. This test does not diagnose cervical cancer, and a negative result does not rule out cervical cancer. Always consult a qualified medical professional.',
-      },
-    ],
     medicalDisclaimer:
       'Important Medical Disclaimer: The Mobilab HPV E6/E7 OncoProtein Rapid Test is a screening tool intended to support early awareness and informed health decisions. It does not diagnose cervical cancer, and a negative result does not rule out cervical cancer or high-risk HPV infection. Always consult a qualified healthcare professional regarding any symptoms, test results, or medical concerns.',
   },
@@ -240,7 +207,7 @@ export const PRODUCTS = [
       'Five individually sealed Mobilab HPV E6/E7 OncoProtein Rapid Test kits suited for family orders, wellness groups, or outreach coordinators.',
     fullDescription:
       'Contains five individually sealed Mobilab HPV E6/E7 OncoProtein Rapid Test boxes, each complete with the official manufacturer Instructions for Use (IFU). Designed for group wellness purchases and coordinated deliveries across Nigeria.',
-    unitPrice: null,
+    unitPrice: 100000,
     availability: 'In Stock · Ready to Order',
     inStock: true,
     images: [
@@ -290,18 +257,6 @@ export const PRODUCTS = [
       'Follow every sample handling, timing, and result-reading step strictly as printed in the manufacturer’s official guide.',
       'Do not interpret results outside the reading window specified in the official instructions.',
       'Regardless of your result, consult a qualified healthcare professional for medical evaluation, follow-up screening, or guidance.',
-    ],
-    faqs: [
-      {
-        question: 'Can I request custom quantities above 5 kits?',
-        answer:
-          'Yes, you can adjust quantity in your shopping cart or contact Mobilab directly on 08070499884 / WhatsApp for larger wellness or clinic orders.',
-      },
-      {
-        question: 'Does this test diagnose cervical cancer?',
-        answer:
-          'No. This test does not diagnose cervical cancer, and a negative result does not rule out cervical cancer. Always consult a qualified medical professional.',
-      },
     ],
     medicalDisclaimer:
       'Important Medical Disclaimer: The Mobilab HPV E6/E7 OncoProtein Rapid Test is a screening tool intended to support early awareness and informed health decisions. It does not diagnose cervical cancer, and a negative result does not rule out cervical cancer or high-risk HPV infection. Always consult a qualified healthcare professional regarding any symptoms, test results, or medical concerns.',

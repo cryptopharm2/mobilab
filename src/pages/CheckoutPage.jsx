@@ -1,9 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, CreditCard, Lock, ShieldCheck, ArrowRight } from 'lucide-react';
+import {
+  ArrowRight,
+  Building2,
+  CreditCard,
+  Lock,
+  ShieldCheck,
+} from 'lucide-react';
 import PageTransition from '../components/PageTransition.jsx';
+import MoniepointGatewayModal from '../components/MoniepointGatewayModal.jsx';
 import { useCart } from '../context/CartContext.jsx';
-import { NIGERIAN_STATES, PRICING_CONFIG, formatNaira } from '../data/products.js';
+import {
+  BANK_TRANSFER_DETAILS,
+  NIGERIAN_STATES,
+  PRICING_CONFIG,
+  formatNaira,
+} from '../data/products.js';
 
 export default function CheckoutPage() {
   const { items, subtotal, shippingFee, total, hasUnpricedItems, clearCart, recordOrder } =
@@ -11,15 +23,18 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
 
   const [paymentConfig, setPaymentConfig] = useState({
+    bankTransfer: { enabled: true, ...BANK_TRANSFER_DETAILS },
+    monnifyConfigured: false,
+    autoDetectBankTransfer: false,
     paystackConfigured: false,
     flutterwaveConfigured: false,
-    priceConfigured: false,
-    demoMode: true,
+    priceConfigured: true,
   });
 
-  const [paymentMethod, setPaymentMethod] = useState('paystack');
+  const [paymentMethod, setPaymentMethod] = useState('bank_transfer');
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [gatewaySession, setGatewaySession] = useState(null);
 
   const [form, setForm] = useState({
     fullName: '',
@@ -38,7 +53,7 @@ export default function CheckoutPage() {
         if (data) setPaymentConfig(data);
       })
       .catch(() => {
-        // Keep default safe demoMode configuration
+        // Keep safe default configuration
       });
   }, []);
 
@@ -75,38 +90,58 @@ export default function CheckoutPage() {
         return;
       }
 
+      if (sessionData.mode === 'bank_transfer') {
+        setGatewaySession(sessionData);
+        setSubmitting(false);
+        return;
+      }
+
       if (sessionData.mode === 'live' && sessionData.authorizationUrl) {
         window.location.assign(sessionData.authorizationUrl);
         return;
       }
 
-      // Verify server-issued demo checkout token
-      const verifyRes = await fetch('/api/orders/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          reference: sessionData.reference,
-          gateway: paymentMethod,
-          demoToken: sessionData.demoToken,
-        }),
-      });
-      const verifyData = await verifyRes.json();
-
-      if (!verifyRes.ok || !verifyData.verified) {
-        setErrorMessage(verifyData.error || 'Unable to verify checkout session.');
-        setSubmitting(false);
-        return;
-      }
-
-      recordOrder(verifyData.order);
-      clearCart();
-      navigate(`/order-success?reference=${encodeURIComponent(verifyData.order.reference)}`, {
-        state: { order: verifyData.order },
-      });
+      setErrorMessage('Unable to launch payment gateway. Please try again.');
+      setSubmitting(false);
     } catch {
       setErrorMessage('Network error while connecting to checkout service. Please try again.');
       setSubmitting(false);
     }
+  };
+
+  const handleConfirmBankTransfer = async ({ senderName, transferReference }) => {
+    if (!gatewaySession) return;
+    const verifyRes = await fetch('/api/orders/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        reference: gatewaySession.reference,
+        gateway: 'bank_transfer',
+        sessionToken: gatewaySession.sessionToken,
+        senderName,
+        transferReference,
+      }),
+    });
+    const verifyData = await verifyRes.json();
+    if (!verifyRes.ok || !verifyData.verified) {
+      throw new Error(verifyData.error || 'Could not submit bank transfer confirmation.');
+    }
+
+    setGatewaySession(null);
+    recordOrder(verifyData.order);
+    clearCart();
+    navigate(`/order-success?reference=${encodeURIComponent(verifyData.order.reference)}`, {
+      state: { order: verifyData.order },
+    });
+  };
+
+  const handleAutoVerifiedTransfer = (verifiedOrder) => {
+    setGatewaySession(null);
+    recordOrder(verifiedOrder);
+    clearCart();
+    navigate(`/order-success?reference=${encodeURIComponent(verifiedOrder.reference)}`, {
+      state: { order: verifiedOrder },
+    });
   };
 
   if (items.length === 0) {
@@ -144,18 +179,6 @@ export default function CheckoutPage() {
 
       <section className="py-12 sm:py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {paymentConfig.demoMode && (
-            <div className="mb-8 rounded-2xl bg-[#F8DDF0]/50 border border-[#D41486]/30 p-4 sm:p-5 flex items-start gap-3.5">
-              <AlertCircle className="w-5 h-5 text-[#D41486] shrink-0 mt-0.5" />
-              <div className="text-xs sm:text-sm text-[#17105E] leading-relaxed">
-                <strong className="font-extrabold">Test / Demo Checkout Mode:</strong> Live
-                Paystack/Flutterwave payment keys or official product pricing are not yet active in
-                this environment. Submitting this form runs a clearly labelled test/demo order
-                verification without processing real funds.
-              </div>
-            </div>
-          )}
-
           <form
             onSubmit={handleSubmit}
             className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
@@ -289,57 +312,115 @@ export default function CheckoutPage() {
               {/* Payment Method */}
               <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#351078]/12 mobilab-soft-shadow space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-xl font-extrabold text-[#17105E]">Payment Option (Nigeria)</h2>
+                  <h2 className="text-xl font-extrabold text-[#17105E]">
+                    Payment Gateway (Nigeria)
+                  </h2>
                   <Lock className="w-4 h-4 text-[#351078]" />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('paystack')}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                      paymentMethod === 'paystack'
-                        ? 'border-[#D41486] bg-[#F8DDF0]/35'
-                        : 'border-[#351078]/15 hover:border-[#351078]/35'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-sm text-[#17105E]">Paystack</span>
-                      <CreditCard className="w-4 h-4 text-[#D41486]" />
+                {/* Primary Moniepoint Bank Transfer Card */}
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod('bank_transfer')}
+                  className={`w-full p-5 rounded-2xl border text-left transition-all cursor-pointer ${
+                    paymentMethod === 'bank_transfer'
+                      ? 'border-[#D41486] bg-[#F8DDF0]/40'
+                      : 'border-[#351078]/15 hover:border-[#351078]/35'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 rounded-2xl bg-[#17105E] text-white flex items-center justify-center shrink-0">
+                        <Building2 className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <span className="font-extrabold text-base text-[#17105E] block">
+                          Moniepoint Bank Transfer (Direct Pay)
+                        </span>
+                        <span className="text-xs font-semibold text-[#D41486]">
+                          {paymentConfig.autoDetectBankTransfer
+                            ? 'Live Auto-Detection Active · Instant Confirmation via Monnify'
+                            : 'Official Nigerian Bank Transfer · Instant Confirmation Form'}
+                        </span>
+                      </div>
                     </div>
-                    <p className="text-xs text-[#17133F]/70 mt-1">
-                      Naira Debit Cards, Bank Transfer, USSD
-                    </p>
-                    <p className="text-[11px] font-semibold text-[#351078] mt-2">
-                      {paymentConfig.paystackConfigured && paymentConfig.priceConfigured
-                        ? 'Live gateway ready'
-                        : 'Test / Demo mode active'}
-                    </p>
-                  </button>
+                    <span className="text-xs font-extrabold text-[#351078] shrink-0">Active</span>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('flutterwave')}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                      paymentMethod === 'flutterwave'
-                        ? 'border-[#D41486] bg-[#F8DDF0]/35'
-                        : 'border-[#351078]/15 hover:border-[#351078]/35'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-sm text-[#17105E]">Flutterwave</span>
-                      <CreditCard className="w-4 h-4 text-[#D41486]" />
+                  <div className="mt-3.5 pt-3 border-t border-[#351078]/10 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <div>
+                      <span className="text-[#17133F]/60 block">Bank</span>
+                      <strong className="text-[#17105E] font-extrabold">
+                        {BANK_TRANSFER_DETAILS.bankName}
+                      </strong>
                     </div>
-                    <p className="text-xs text-[#17133F]/70 mt-1">
-                      Cards, Nigerian Bank Account, Mobile Money
-                    </p>
-                    <p className="text-[11px] font-semibold text-[#351078] mt-2">
-                      {paymentConfig.flutterwaveConfigured && paymentConfig.priceConfigured
-                        ? 'Live gateway ready'
-                        : 'Test / Demo mode active'}
-                    </p>
-                  </button>
-                </div>
+                    <div>
+                      <span className="text-[#17133F]/60 block">Account Number</span>
+                      <strong className="text-[#17105E] font-extrabold tabular-nums">
+                        {paymentConfig.autoDetectBankTransfer
+                          ? 'Generated at Checkout'
+                          : BANK_TRANSFER_DETAILS.accountNumber}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#17133F]/60 block">Account Name</span>
+                      <strong className="text-[#17105E] font-extrabold">
+                        {BANK_TRANSFER_DETAILS.accountName}
+                      </strong>
+                    </div>
+                  </div>
+                </button>
+
+                {/* Active Card Gateways (rendered only when live keys are connected) */}
+                {(paymentConfig.paystackConfigured || paymentConfig.flutterwaveConfigured) && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {paymentConfig.paystackConfigured && (
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod('paystack')}
+                        className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                          paymentMethod === 'paystack'
+                            ? 'border-[#D41486] bg-[#F8DDF0]/35'
+                            : 'border-[#351078]/15 hover:border-[#351078]/35'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-extrabold text-sm text-[#17105E]">Paystack</span>
+                          <CreditCard className="w-4 h-4 text-[#D41486]" />
+                        </div>
+                        <p className="text-xs text-[#17133F]/70 mt-1">
+                          Pay with Transfer (Auto-Detect), Cards, USSD
+                        </p>
+                        <p className="text-[11px] font-semibold text-[#351078] mt-2">
+                          Live auto-detect ready
+                        </p>
+                      </button>
+                    )}
+
+                    {paymentConfig.flutterwaveConfigured && (
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod('flutterwave')}
+                        className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                          paymentMethod === 'flutterwave'
+                            ? 'border-[#D41486] bg-[#F8DDF0]/35'
+                            : 'border-[#351078]/15 hover:border-[#351078]/35'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-extrabold text-sm text-[#17105E]">Flutterwave</span>
+                          <CreditCard className="w-4 h-4 text-[#D41486]" />
+                        </div>
+                        <p className="text-xs text-[#17133F]/70 mt-1">
+                          Cards, Mobile Money
+                        </p>
+                        <p className="text-[11px] font-semibold text-[#351078] mt-2">
+                          Live gateway ready
+                        </p>
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -407,21 +488,28 @@ export default function CheckoutPage() {
                 <ShieldCheck className="w-4 h-4" />
                 <span>
                   {submitting
-                    ? 'Verifying Order...'
-                    : paymentConfig.demoMode
-                    ? 'Complete Test / Demo Order'
-                    : `Pay with ${paymentMethod === 'paystack' ? 'Paystack' : 'Flutterwave'}`}
+                    ? 'Opening Payment Gateway...'
+                    : paymentMethod === 'bank_transfer'
+                    ? `Pay ${formatNaira(total)} via Moniepoint`
+                    : `Pay ${formatNaira(total)} with ${paymentMethod === 'paystack' ? 'Paystack' : 'Flutterwave'}`}
                 </span>
               </button>
 
               <p className="text-[11px] text-[#17133F]/60 text-center leading-relaxed">
-                All payment verification happens securely on the Mobilab server. Secret gateway keys
-                are never exposed in browser code.
+                All order references and amounts are calculated and verified on the Mobilab server.
               </p>
             </div>
           </form>
         </div>
       </section>
+
+      <MoniepointGatewayModal
+        isOpen={Boolean(gatewaySession)}
+        session={gatewaySession}
+        onConfirmTransfer={handleConfirmBankTransfer}
+        onAutoVerified={handleAutoVerifiedTransfer}
+        onClose={() => setGatewaySession(null)}
+      />
     </PageTransition>
   );
 }

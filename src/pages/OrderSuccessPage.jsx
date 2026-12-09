@@ -1,9 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, ArrowRight, PackageCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  MessageCircle,
+  PackageCheck,
+} from 'lucide-react';
 import PageTransition from '../components/PageTransition.jsx';
 import { useCart } from '../context/CartContext.jsx';
-import { PRICING_CONFIG, formatNaira } from '../data/products.js';
+import {
+  BANK_TRANSFER_DETAILS,
+  BRAND_INFO,
+  PRICING_CONFIG,
+  formatNaira,
+} from '../data/products.js';
 
 export default function OrderSuccessPage() {
   const location = useLocation();
@@ -61,6 +72,12 @@ export default function OrderSuccessPage() {
     };
   }, [order, referenceParam, gatewayParam, transactionIdParam, recordOrder, clearCart]);
 
+  const whatsappReceiptUrl = order
+    ? `${BRAND_INFO.whatsappBaseUrl}?text=${encodeURIComponent(
+        `Hello Mobilab, I have completed a bank transfer to ${BANK_TRANSFER_DETAILS.bankName} (${BANK_TRANSFER_DETAILS.accountNumber} - ${BANK_TRANSFER_DETAILS.accountName}).\nOrder Ref: ${order.reference}\nAmount: ${formatNaira(order.totalAmount)}\nSender Name: ${order.transferSubmission?.senderName || order.customer.fullName}\nDelivery City: ${order.customer.city}, ${order.customer.state}`
+      )}`
+    : BRAND_INFO.whatsappProductEnquiry;
+
   return (
     <PageTransition>
       <section className="py-14 sm:py-20 bg-[#FDF8FC] min-h-[70vh]">
@@ -105,7 +122,11 @@ export default function OrderSuccessPage() {
                   <CheckCircle2 className="w-9 h-9" />
                 </div>
                 <p className="text-xs font-bold uppercase tracking-widest text-[#D41486]">
-                  {order.mode === 'demo' ? 'Test / Demo Order Confirmed' : 'Order Confirmed'}
+                  {order.paymentStatus === 'verified_live'
+                    ? 'Payment Automatically Verified'
+                    : order.mode === 'bank_transfer' || order.mode === 'monnify'
+                    ? 'Transfer Submitted — Pending Bank Verification'
+                    : 'Order Confirmed'}
                 </p>
                 <h1 className="text-3xl font-extrabold text-[#17105E]">
                   Thank You, {order.customer.fullName}
@@ -118,6 +139,49 @@ export default function OrderSuccessPage() {
                   · Method: {order.gateway}
                 </p>
               </div>
+
+              {order.mode === 'bank_transfer' && (
+                <div className="rounded-2xl bg-[#F8DDF0]/35 border border-[#D41486]/25 p-5 space-y-3">
+                  <div className="flex items-center gap-2.5 text-[#17105E] font-extrabold text-sm">
+                    <Building2 className="w-5 h-5 text-[#D41486]" />
+                    <span>Moniepoint Bank Transfer Details</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div>
+                      <span className="text-[#17133F]/60 block">Paid To</span>
+                      <strong className="text-[#17105E] font-bold">
+                        {order.bankDetails?.bankName || BANK_TRANSFER_DETAILS.bankName} ·{' '}
+                        <span className="tabular-nums">
+                          {order.bankDetails?.accountNumber || BANK_TRANSFER_DETAILS.accountNumber}
+                        </span>
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#17133F]/60 block">Account Name</span>
+                      <strong className="text-[#17105E] font-bold">
+                        {order.bankDetails?.accountName || BANK_TRANSFER_DETAILS.accountName}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#17133F]/60 block">Sender Name</span>
+                      <strong className="text-[#17105E] font-bold">
+                        {order.transferSubmission?.senderName || order.customer.fullName}
+                      </strong>
+                    </div>
+                  </div>
+                  <div className="pt-2">
+                    <a
+                      href={whatsappReceiptUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5b] text-white text-xs font-extrabold transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      <span>Send Payment Receipt on WhatsApp</span>
+                    </a>
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
                 <div className="rounded-2xl bg-[#FDF8FC] p-5 border border-[#351078]/10 space-y-1.5">

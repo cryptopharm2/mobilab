@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
   MessageCircle,
   Minus,
   Package,
@@ -14,6 +12,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import PageTransition from '../components/PageTransition.jsx';
+import FaqSection from '../components/FaqSection.jsx';
 import {
   BRAND_INFO,
   PRICING_CONFIG,
@@ -31,7 +30,6 @@ export default function ProductDetailsPage() {
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [openFaq, setOpenFaq] = useState(0);
 
   const handleBuyNow = () => {
     addToCart(product, quantity, { showDrawer: false });
@@ -314,51 +312,7 @@ export default function ProductDetailsPage() {
         {/* FAQs & Medical Disclaimer */}
         <section className="py-14 sm:py-16 bg-white">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#17105E] mb-6">
-                Frequently Asked Questions
-              </h2>
-              <div className="space-y-3">
-                {product.faqs.map((faq, idx) => {
-                  const isOpen = openFaq === idx;
-                  return (
-                    <div
-                      key={faq.question}
-                      className="rounded-2xl border border-[#351078]/12 bg-[#FDF8FC] overflow-hidden"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                        aria-expanded={isOpen}
-                        className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left font-bold text-[#17105E] text-sm sm:text-base cursor-pointer"
-                      >
-                        <span>{faq.question}</span>
-                        <ChevronDown
-                          className={`w-5 h-5 text-[#D41486] shrink-0 transition-transform duration-200 ${
-                            isOpen ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </button>
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className="overflow-hidden"
-                          >
-                            <p className="px-6 pb-5 text-sm text-[#17133F]/80 leading-relaxed">
-                              {faq.answer}
-                            </p>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <FaqSection />
 
             <div className="rounded-3xl p-6 sm:p-8 bg-[#F8DDF0]/45 border border-[#D41486]/25 flex items-start gap-4">
               <AlertCircle className="w-6 h-6 text-[#D41486] shrink-0 mt-0.5" />

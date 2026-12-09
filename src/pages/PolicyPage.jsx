@@ -35,7 +35,7 @@ const POLICIES = {
       },
       {
         heading: 'Pricing & Order Confirmation',
-        body: 'Product availability and pricing in Nigerian Naira (₦) are subject to official confirmation by Mobilab prior to dispatch when test/demo pricing placeholders are displayed.',
+        body: 'Product availability, pricing in Nigerian Naira (₦), and regional courier fees are confirmed by Mobilab during checkout and prior to dispatch.',
       },
     ],
   },

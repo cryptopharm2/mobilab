@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { PRICING_CONFIG } from '../data/products.js';
+import { PRICING_CONFIG, PRODUCTS } from '../data/products.js';
 
 const CART_STORAGE_KEY = 'mobilab_cart_v1';
 const ORDERS_STORAGE_KEY = 'mobilab_orders_v1';
@@ -11,7 +11,11 @@ function readInitialCart() {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item) => {
+      const catalogMatch = PRODUCTS.find((p) => p.id === item.id);
+      return catalogMatch ? { ...item, unitPrice: catalogMatch.unitPrice } : item;
+    });
   } catch {
     return [];
   }
@@ -129,14 +133,10 @@ export function CartProvider({ children }) {
         : items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
     const shippingFee =
-      items.length === 0
-        ? 0
-        : hasUnpricedItems
-        ? null
-        : PRICING_CONFIG.shippingFeeNGN ?? 0;
+      items.length === 0 ? 0 : PRICING_CONFIG.shippingFeeNGN;
 
     const total =
-      subtotal !== null && shippingFee !== null ? subtotal + shippingFee : null;
+      subtotal !== null ? subtotal + (shippingFee ?? 0) : null;
 
     return {
       itemCount,

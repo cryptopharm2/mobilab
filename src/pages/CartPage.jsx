@@ -193,8 +193,8 @@ export default function CartPage() {
 
                 {hasUnpricedItems && (
                   <p className="text-xs text-[#351078]/80 leading-relaxed bg-white p-3.5 rounded-2xl border border-[#351078]/10">
-                    {PRICING_CONFIG.pricingNote} You can proceed to Checkout to submit a test/demo
-                    order request with your delivery details.
+                    {PRICING_CONFIG.pricingNote} Proceed to Checkout to submit your delivery
+                    details.
                   </p>
                 )}
 
