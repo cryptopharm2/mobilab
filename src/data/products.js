@@ -139,7 +139,7 @@ export const PRODUCTS = [
       'Two individually sealed Mobilab HPV E6/E7 OncoProtein Rapid Test kits in one discreet delivery for shared or repeat personal screening.',
     fullDescription:
       'Contains two individually sealed Mobilab HPV E6/E7 OncoProtein Rapid Test kits, each packaged with the official manufacturer Instructions for Use (IFU). Ideal for households or individuals ordering multiple sealed kits in one discreet shipment.',
-    unitPrice: 50000,
+    unitPrice: 60000,
     availability: 'In Stock · Ready to Order',
     inStock: true,
     images: [
@@ -207,7 +207,7 @@ export const PRODUCTS = [
       'Five individually sealed Mobilab HPV E6/E7 OncoProtein Rapid Test kits suited for family orders, wellness groups, or outreach coordinators.',
     fullDescription:
       'Contains five individually sealed Mobilab HPV E6/E7 OncoProtein Rapid Test boxes, each complete with the official manufacturer Instructions for Use (IFU). Designed for group wellness purchases and coordinated deliveries across Nigeria.',
-    unitPrice: 100000,
+    unitPrice: 150000,
     availability: 'In Stock · Ready to Order',
     inStock: true,
     images: [
